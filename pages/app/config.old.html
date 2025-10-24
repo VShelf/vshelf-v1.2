@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VShelf | Configurações</title>
+
+    <script src="../scripts/main.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../scripts/popMessage.js"></script>
+    <script src="../scripts/popInput.js"></script>
+
+    <style>
+        header, main {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+    </style>
+
+    <link rel="stylesheet" href="../styles/global.css">
+    <script>
+        window.onload = () => {
+            fetch('http://localhost:1703/load-config').then(data => data.json()).then(data => {
+                window.localStorage.setItem("tema", data.tema);
+            });
+
+            const tema = localStorage.getItem("tema");
+            // document.getElementById('window').innerHTML += popMessage('Configurações', tema);
+
+            // document.getElementById('window').innerHTML += popInput('username', 'Nome do usuário', localStorage.getItem("tema"));
+            // document.getElementById('window').innerHTML += popInput('theme', 'Tema (claro ou escuro)', tema);
+
+            document.getElementById('window').innerHTML += popMessage(`
+            <div class="">
+                <div>
+                    <h1>Tema</h1>
+                </div>
+                <div class="flex justify-evenly">
+                    <button onClick="window.localStorage.setItem('tema', 'claro'); window.location.reload();" class="border border-default hover:bg-black hover:text-white rounded-md hover:duration-150 duration-150 p-2">Claro</button>
+                    <button onClick="window.localStorage.setItem('tema', 'escuro'); window.location.reload();" class="border border-default hover:bg-black hover:text-white rounded-md hover:duration-150 duration-150 p-2">Escuro</button>
+                </div>
+            </div>
+            `, tema)
+
+            document.getElementById('window').innerHTML += popMessage(`<button onclick="saveConfig()" class="btn btn-primary" type="submit">Salvar configurações</button>`, tema);
+
+            // getProfile()
+        };
+
+
+        function saveConfig() {
+            const username = document.getElementById('username').value;
+            const theme = window.localStorage.getItem("tema");
+
+            fetch('http://localhost:1703/save-config', {
+                method: 'post',
+                headers: {
+                    username: username,
+                    theme: String(theme).toLocaleLowerCase()
+                }
+            }).then((response) => {
+                if (response.status === 200) {
+                    response.json().then(data => {
+                        window.localStorage.setItem("username", data.username);
+                        window.localStorage.setItem("tema", data.tema);
+                        window.location.href = `../../index.html`
+                    })
+                }
+            })
+        }
+    </script>
+
+</head>
+
+<body>
+    <header>
+        <h1 class="text-center justify-center text-white text-2xl">Configurações</h1>
+    </header>
+
+    <main class="flex justify-center mt-10">
+        <div class="w-[500px] bg-[#121212] h-[300px] rounded-md">
+            <div class="flex items-center w-full mt-10 ml-10">
+                <h1 class="text-white text-2xl">Usar modo escuro</h1>
+                <input class="ml-5" type="checkbox" checked onchange="changedTheme()">
+                <script>
+                    const tema = window.localStorage.getItem("tema");
+                    if (tema === 'escuro') {
+                        document.querySelector('input').checked = true;
+                    }
+                </script>
+            </div>
+        </div>
+    </main>
+
+    <div class="window" id="window" />
+</body>
+
+</html>
